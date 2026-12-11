@@ -1,0 +1,89 @@
+@model Borrower
+@{
+    ViewData["Title"] = "Borrower Details";
+    var records = Model.BorrowRecords.OrderByDescending(br => br.BorrowDate).ToList();
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <h1 class="h3 mb-1">@Model.FullName</h1>
+        <p class="text-muted mb-0">ID Number: <span class="fw-semibold">@Model.IdNumber</span></p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="Index" class="btn btn-outline-secondary">Back to List</a>
+        <a asp-controller="BorrowRecords" asp-action="Create" asp-route-borrowerId="@Model.Id" class="btn btn-success">New Borrow</a>
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Edit</a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-header bg-white fw-semibold">Borrower Information</div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-5">Full Name</dt>
+                    <dd class="col-sm-7">@Model.FullName</dd>
+
+                    <dt class="col-sm-5">ID Number</dt>
+                    <dd class="col-sm-7">@Model.IdNumber</dd>
+
+                    <dt class="col-sm-5">Total Records</dt>
+                    <dd class="col-sm-7">@records.Count</dd>
+
+                    <dt class="col-sm-5">Active Borrows</dt>
+                    <dd class="col-sm-7">
+                        <span class="badge @(records.Any(br => !br.IsReturned) ? "text-bg-warning" : "text-bg-secondary")">
+                            @records.Count(br => !br.IsReturned)
+                        </span>
+                    </dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-header bg-white fw-semibold">Borrowing History</div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Equipment</th>
+                            <th class="text-center">Qty</th>
+                            <th>Borrow Date</th>
+                            <th class="text-center">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (records.Count == 0)
+                        {
+                            <tr>
+                                <td colspan="4" class="text-center text-muted py-4">No borrowing history yet.</td>
+                            </tr>
+                        }
+                        else
+                        {
+                            foreach (var record in records)
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="fw-semibold">@record.Equipment?.ItemName</div>
+                                        <div class="small text-muted">@record.Equipment?.AssetTag</div>
+                                    </td>
+                                    <td class="text-center">@record.Quantity</td>
+                                    <td>@record.BorrowDate.ToString("MMM d, yyyy h:mm tt")</td>
+                                    <td class="text-center">
+                                        <span class="badge @(record.IsReturned ? "text-bg-secondary" : "text-bg-warning")">
+                                            @(record.IsReturned ? "Returned" : "Borrowed")
+                                        </span>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

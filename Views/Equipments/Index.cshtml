@@ -1,0 +1,95 @@
+@model IEnumerable<Equipment>
+@{
+    ViewData["Title"] = "Equipment Inventory";
+    var categories = ViewBag.Categories as SelectList;
+    var currentFilter = ViewData["CurrentFilter"] as string;
+    var categoryId = ViewData["CategoryId"] as int?;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <h1 class="h3 mb-1">Equipment Inventory</h1>
+        <p class="text-muted mb-0">Browse, search, and manage laboratory equipment.</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary">+ Add Equipment</a>
+</div>
+
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-body">
+        <form asp-action="Index" method="get" class="row g-3 align-items-end">
+            <div class="col-md-5">
+                <label for="searchString" class="form-label">Search</label>
+                <input id="searchString" name="searchString" value="@currentFilter" class="form-control"
+                       placeholder="Item name or asset tag" />
+            </div>
+            <div class="col-md-4">
+                <label for="categoryId" class="form-label">Category</label>
+                <select id="categoryId" name="categoryId" class="form-select" asp-items="categories">
+                    <option value="">All categories</option>
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-outline-primary flex-fill">Filter</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Clear</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Asset Tag</th>
+                    <th>Item</th>
+                    <th>Category</th>
+                    <th class="text-end">Unit Cost</th>
+                    <th class="text-center">Available</th>
+                    <th class="text-center">Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-5">
+                            No equipment found. Try a different search or <a asp-action="Create">add a new item</a>.
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@item.AssetTag</td>
+                            <td>
+                                <div class="fw-semibold">@item.ItemName</div>
+                                <div class="small text-muted">@item.Brand</div>
+                            </td>
+                            <td>@item.Category?.Name</td>
+                            <td class="text-end">&#8369;@item.UnitCost.ToString("N2")</td>
+                            <td class="text-center">
+                                <span class="badge @(item.AvailableStock == 0 ? "text-bg-danger" : item.AvailableStock < item.TotalQuantity ? "text-bg-warning" : "text-bg-success")">
+                                    @item.AvailableStock / @item.TotalQuantity
+                                </span>
+                            </td>
+                            <td class="text-center">
+                                <span class="badge @(item.IsOperational ? "text-bg-success" : "text-bg-secondary")">
+                                    @(item.IsOperational ? "Operational" : "Under Repair")
+                                </span>
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary">Details</a>
+                                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Edit</a>
+                                <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">Delete</a>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

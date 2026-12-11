@@ -1,0 +1,104 @@
+@model IEnumerable<BorrowRecord>
+@{
+    ViewData["Title"] = "Borrow Records";
+    var currentFilter = ViewData["CurrentFilter"] as string;
+    var currentStatus = ViewData["CurrentStatus"] as string;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <h1 class="h3 mb-1">Borrow Records</h1>
+        <p class="text-muted mb-0">Track equipment loans and process returns.</p>
+    </div>
+    <a asp-action="Create" class="btn btn-success">+ New Borrow</a>
+</div>
+
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-body">
+        <form asp-action="Index" method="get" class="row g-3 align-items-end">
+            <div class="col-md-6">
+                <label for="searchString" class="form-label">Search</label>
+                <input id="searchString" name="searchString" value="@currentFilter" class="form-control"
+                       placeholder="Borrower name, ID number, item name, or asset tag" />
+            </div>
+            <div class="col-md-3">
+                <label for="status" class="form-label">Status</label>
+                <select id="status" name="status" class="form-select">
+                    <option value="" selected="@(string.IsNullOrEmpty(currentStatus) ? "selected" : null)">All records</option>
+                    <option value="active" selected="@(currentStatus == "active" ? "selected" : null)">Borrowed</option>
+                    <option value="returned" selected="@(currentStatus == "returned" ? "selected" : null)">Returned</option>
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-outline-primary flex-fill">Filter</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Clear</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Borrower</th>
+                    <th>Equipment</th>
+                    <th class="text-center">Qty</th>
+                    <th>Borrow Date</th>
+                    <th class="text-center">Status</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-5">
+                            No borrow records found. <a asp-action="Create">Create a new borrow record</a>.
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    foreach (var record in Model)
+                    {
+                        <tr>
+                            <td>
+                                <div class="fw-semibold">@record.Borrower?.FullName</div>
+                                <div class="small text-muted">@record.Borrower?.IdNumber</div>
+                            </td>
+                            <td>
+                                <div class="fw-semibold">@record.Equipment?.ItemName</div>
+                                <div class="small text-muted">@record.Equipment?.AssetTag</div>
+                            </td>
+                            <td class="text-center">@record.Quantity</td>
+                            <td>@record.BorrowDate.ToString("MMM d, yyyy h:mm tt")</td>
+                            <td class="text-center">
+                                <span class="badge @(record.IsReturned ? "text-bg-secondary" : "text-bg-warning")">
+                                    @(record.IsReturned ? "Returned" : "Borrowed")
+                                </span>
+                            </td>
+                            <td class="text-end">
+                                @if (!record.IsReturned)
+                                {
+                                    <form asp-action="Return" asp-route-id="@record.Id" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm btn-outline-success"
+                                                onclick="return confirm('Mark this item as returned and restore the stock?');">
+                                            Return
+                                        </button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <span class="text-muted small">Completed</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

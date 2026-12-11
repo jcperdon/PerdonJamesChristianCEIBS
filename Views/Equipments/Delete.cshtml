@@ -1,0 +1,63 @@
+@model Equipment
+@{
+    ViewData["Title"] = "Delete Equipment";
+    var hasBorrowHistory = ViewBag.HasBorrowHistory as bool? ?? false;
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+                <h1 class="h3 mb-1">Delete Equipment</h1>
+                <p class="text-muted mb-0">This action cannot be undone.</p>
+            </div>
+            <a asp-action="Index" class="btn btn-outline-secondary">Back to List</a>
+        </div>
+
+        <div class="card shadow-sm border-0 border-top border-4 border-danger">
+            <div class="card-body p-4">
+                @if (hasBorrowHistory)
+                {
+                    <div class="alert alert-warning">
+                        This equipment has borrowing history, so it cannot be deleted. Mark it as
+                        <strong>Under Repair</strong> instead.
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-danger">
+                        Are you sure you want to delete <strong>@Model.ItemName</strong>?
+                    </div>
+                }
+
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Asset Tag</dt>
+                    <dd class="col-sm-8">@Model.AssetTag</dd>
+
+                    <dt class="col-sm-4">Item Name</dt>
+                    <dd class="col-sm-8">@Model.ItemName</dd>
+
+                    <dt class="col-sm-4">Brand</dt>
+                    <dd class="col-sm-8">@Model.Brand</dd>
+
+                    <dt class="col-sm-4">Category</dt>
+                    <dd class="col-sm-8">@Model.Category?.Name</dd>
+
+                    <dt class="col-sm-4">Stock</dt>
+                    <dd class="col-sm-8">@Model.AvailableStock of @Model.TotalQuantity available</dd>
+                </dl>
+
+                <form asp-action="Delete" method="post" class="mt-4">
+                    <input type="hidden" asp-for="Id" />
+                    <div class="d-flex gap-2">
+                        @if (!hasBorrowHistory)
+                        {
+                            <button type="submit" class="btn btn-danger">Delete Equipment</button>
+                        }
+                        <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
