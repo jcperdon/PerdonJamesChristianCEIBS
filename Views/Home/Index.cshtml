@@ -1,8 +1,125 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Dashboard";
+    var totalEquipment = (int)(ViewBag.TotalEquipment ?? 0);
+    var totalUnits = (int)(ViewBag.TotalUnits ?? 0);
+    var availableUnits = (int)(ViewBag.AvailableUnits ?? 0);
+    var underRepair = (int)(ViewBag.UnderRepair ?? 0);
+    var activeBorrows = (int)(ViewBag.ActiveBorrows ?? 0);
+    var recentBorrows = ViewBag.RecentBorrows as List<BorrowRecord> ?? new List<BorrowRecord>();
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="p-4 p-md-5 mb-4 rounded-3 bg-primary-subtle border">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <h1 class="h2 mb-2">Campus Equipment Inventory</h1>
+            <p class="text-muted mb-0">Manage laboratory equipment, borrowers, and loan records in one place.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a asp-controller="Equipments" asp-action="Create" class="btn btn-primary">+ Add Equipment</a>
+            <a asp-controller="BorrowRecords" asp-action="Create" class="btn btn-success">+ New Borrow</a>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body">
+                <div class="text-muted small text-uppercase">Equipment Items</div>
+                <div class="display-6 fw-semibold">@totalEquipment</div>
+                <a asp-controller="Equipments" asp-action="Index" class="small">View inventory</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body">
+                <div class="text-muted small text-uppercase">Units Available</div>
+                <div class="display-6 fw-semibold">@availableUnits <span class="fs-6 text-muted">/ @totalUnits</span></div>
+                <div class="small text-muted">Total physical units</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body">
+                <div class="text-muted small text-uppercase">Active Borrows</div>
+                <div class="display-6 fw-semibold">@activeBorrows</div>
+                <a asp-controller="BorrowRecords" asp-action="Index" asp-route-status="active" class="small">View active loans</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body">
+                <div class="text-muted small text-uppercase">Under Repair</div>
+                <div class="display-6 fw-semibold">@underRepair</div>
+                <a asp-controller="Equipments" asp-action="Index" class="small">Review equipment</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <span class="fw-semibold">Recent Borrow Records</span>
+                <a asp-controller="BorrowRecords" asp-action="Index" class="small">View all</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Borrower</th>
+                            <th>Equipment</th>
+                            <th class="text-center">Qty</th>
+                            <th>Date</th>
+                            <th class="text-center">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (recentBorrows.Count == 0)
+                        {
+                            <tr>
+                                <td colspan="5" class="text-center text-muted py-4">
+                                    No borrowing activity yet. <a asp-controller="BorrowRecords" asp-action="Create">Create the first loan</a>.
+                                </td>
+                            </tr>
+                        }
+                        else
+                        {
+                            foreach (var record in recentBorrows)
+                            {
+                                <tr>
+                                    <td>@record.Borrower?.FullName</td>
+                                    <td>@record.Equipment?.ItemName</td>
+                                    <td class="text-center">@record.Quantity</td>
+                                    <td>@record.BorrowDate.ToString("MMM d, yyyy")</td>
+                                    <td class="text-center">
+                                        <span class="badge @(record.IsReturned ? "text-bg-secondary" : "text-bg-warning")">
+                                            @(record.IsReturned ? "Returned" : "Borrowed")
+                                        </span>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-header bg-white fw-semibold">Quick Actions</div>
+            <div class="list-group list-group-flush">
+                <a asp-controller="Equipments" asp-action="Create" class="list-group-item list-group-item-action">Add new equipment</a>
+                <a asp-controller="Categories" asp-action="Create" class="list-group-item list-group-item-action">Create a category</a>
+                <a asp-controller="Borrowers" asp-action="Create" class="list-group-item list-group-item-action">Register a borrower</a>
+                <a asp-controller="BorrowRecords" asp-action="Create" class="list-group-item list-group-item-action">Record a borrow</a>
+                <a asp-controller="BorrowRecords" asp-action="Index" asp-route-status="active" class="list-group-item list-group-item-action">Process a return</a>
+            </div>
+        </div>
+    </div>
 </div>

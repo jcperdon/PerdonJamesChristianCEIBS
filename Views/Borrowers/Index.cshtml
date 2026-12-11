@@ -1,0 +1,75 @@
+@model IEnumerable<Borrower>
+@{
+    ViewData["Title"] = "Borrowers";
+    var currentFilter = ViewData["CurrentFilter"] as string;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <h1 class="h3 mb-1">Borrowers</h1>
+        <p class="text-muted mb-0">Students and staff who can borrow laboratory equipment.</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary">+ Register Borrower</a>
+</div>
+
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-body">
+        <form asp-action="Index" method="get" class="row g-3 align-items-end">
+            <div class="col-md-8">
+                <label for="searchString" class="form-label">Search</label>
+                <input id="searchString" name="searchString" value="@currentFilter" class="form-control"
+                       placeholder="Full name or ID number" />
+            </div>
+            <div class="col-md-4 d-flex gap-2">
+                <button type="submit" class="btn btn-outline-primary flex-fill">Search</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Clear</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Full Name</th>
+                    <th>ID Number</th>
+                    <th class="text-center">Active Borrows</th>
+                    <th class="text-center">Total Records</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="5" class="text-center text-muted py-5">
+                            No borrowers found. <a asp-action="Create">Register the first borrower</a>.
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    foreach (var borrower in Model)
+                    {
+                        var active = borrower.BorrowRecords.Count(br => !br.IsReturned);
+                        <tr>
+                            <td class="fw-semibold">@borrower.FullName</td>
+                            <td>@borrower.IdNumber</td>
+                            <td class="text-center">
+                                <span class="badge @(active > 0 ? "text-bg-warning" : "text-bg-light")">@active</span>
+                            </td>
+                            <td class="text-center">@borrower.BorrowRecords.Count</td>
+                            <td class="text-end text-nowrap">
+                                <a asp-action="Details" asp-route-id="@borrower.Id" class="btn btn-sm btn-outline-secondary">Details</a>
+                                <a asp-action="Edit" asp-route-id="@borrower.Id" class="btn btn-sm btn-outline-primary">Edit</a>
+                                <a asp-action="Delete" asp-route-id="@borrower.Id" class="btn btn-sm btn-outline-danger">Delete</a>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

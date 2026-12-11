@@ -1,0 +1,56 @@
+@model Category
+@{
+    ViewData["Title"] = "Category Details";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <h1 class="h3 mb-1">@Model.Name</h1>
+        <p class="text-muted mb-0">@Model.Equipments.Count equipment item(s) in this category.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="Index" class="btn btn-outline-secondary">Back to List</a>
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Edit</a>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Asset Tag</th>
+                    <th>Item</th>
+                    <th>Brand</th>
+                    <th class="text-center">Available</th>
+                    <th class="text-center">Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Equipments.Count == 0)
+                {
+                    <tr>
+                        <td colspan="5" class="text-center text-muted py-4">No equipment in this category yet.</td>
+                    </tr>
+                }
+                else
+                {
+                    foreach (var item in Model.Equipments.OrderBy(e => e.ItemName))
+                    {
+                        <tr>
+                            <td class="fw-semibold">@item.AssetTag</td>
+                            <td>@item.ItemName</td>
+                            <td>@item.Brand</td>
+                            <td class="text-center">@item.AvailableStock / @item.TotalQuantity</td>
+                            <td class="text-center">
+                                <span class="badge @(item.IsOperational ? "text-bg-success" : "text-bg-secondary")">
+                                    @(item.IsOperational ? "Operational" : "Under Repair")
+                                </span>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

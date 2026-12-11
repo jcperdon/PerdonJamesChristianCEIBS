@@ -1,0 +1,147 @@
+@model BorrowRecord
+@{
+    ViewData["Title"] = "New Borrow";
+    var equipmentList = ViewBag.EquipmentList as List<Equipment> ?? new List<Equipment>();
+    var borrowers = ViewBag.Borrowers as SelectList;
+    var hasBorrowers = borrowers is not null && borrowers.Any();
+    var hasEquipment = equipmentList.Any(e => e.IsOperational && e.AvailableStock > 0);
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+                <h1 class="h3 mb-1">New Borrow</h1>
+                <p class="text-muted mb-0">Record an equipment loan and deduct it from available stock.</p>
+            </div>
+            <a asp-action="Index" class="btn btn-outline-secondary">Back to Records</a>
+        </div>
+
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                @if (!hasBorrowers)
+                {
+                    <div class="alert alert-warning">
+                        No borrowers are registered yet.
+                        <a asp-controller="Borrowers" asp-action="Create" class="alert-link">Register a borrower</a>
+                        first.
+                    </div>
+                }
+
+                @if (!hasEquipment)
+                {
+                    <div class="alert alert-warning">
+                        No operational equipment is currently available.
+                        <a asp-controller="Equipments" asp-action="Create" class="alert-link">Add equipment</a>
+                        or mark an item as operational first.
+                    </div>
+                }
+
+                <form asp-action="Create" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="BorrowerId" class="form-label"></label>
+                        <select asp-for="BorrowerId" class="form-select" asp-items="borrowers">
+                            <option value="">-- Select a borrower --</option>
+                        </select>
+                        <span asp-validation-for="BorrowerId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="EquipmentId" class="form-label"></label>
+                        <select asp-for="EquipmentId" id="equipmentSelect" class="form-select">
+                            <option value="">-- Select equipment --</option>
+                            @foreach (var item in equipmentList)
+                            {
+                                var unavailable = !item.IsOperational || item.AvailableStock == 0;
+                                if (item.Id == Model.EquipmentId)
+                                {
+                                    <option value="@item.Id" data-stock="@item.AvailableStock"
+                                            data-total="@item.TotalQuantity"
+                                            data-operational="@item.IsOperational.ToString().ToLowerInvariant()"
+                                            disabled="@unavailable" selected>
+                                        @item.ItemName (@item.AssetTag) &mdash; @item.AvailableStock of @item.TotalQuantity available@(item.IsOperational ? "" : " • Under repair")
+                                    </option>
+                                }
+                                else
+                                {
+                                    <option value="@item.Id" data-stock="@item.AvailableStock"
+                                            data-total="@item.TotalQuantity"
+                                            data-operational="@item.IsOperational.ToString().ToLowerInvariant()"
+                                            disabled="@unavailable">
+                                        @item.ItemName (@item.AssetTag) &mdash; @item.AvailableStock of @item.TotalQuantity available@(item.IsOperational ? "" : " • Under repair")
+                                    </option>
+                                }
+                            }
+                        </select>
+                        <span asp-validation-for="EquipmentId" class="text-danger small"></span>
+                        <div id="stockHint" class="form-text">Choose an equipment item to see availability.</div>
+                    </div>
+
+                    <div class="mb-3" style="max-width: 220px;">
+                        <label asp-for="Quantity" class="form-label"></label>
+                        <input asp-for="Quantity" id="quantityInput" class="form-control" type="number" min="1" max="500" />
+                        <span asp-validation-for="Quantity" class="text-danger small"></span>
+                    </div>
+
+                    <div class="alert alert-info small mb-0">
+                        Borrowing is blocked when the item is under repair or when the requested quantity exceeds
+                        the available stock. Available stock is deducted immediately and restored when returned.
+                    </div>
+
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-success" @(hasBorrowers && hasEquipment ? "" : "disabled")>
+                            Confirm Borrow
+                        </button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            var select = document.getElementById('equipmentSelect');
+            var qty = document.getElementById('quantityInput');
+            var hint = document.getElementById('stockHint');
+
+            function updateHint() {
+                if (!select || !qty || !hint) return;
+                var option = select.options[select.selectedIndex];
+                if (!option || !option.value) {
+                    hint.textContent = 'Choose an equipment item to see availability.';
+                    hint.className = 'form-text';
+                    qty.removeAttribute('max');
+                    return;
+                }
+
+                var stock = parseInt(option.getAttribute('data-stock') || '0', 10);
+                var total = parseInt(option.getAttribute('data-total') || '0', 10);
+                var operational = option.getAttribute('data-operational') === 'true';
+
+                qty.max = stock;
+
+                if (!operational) {
+                    hint.textContent = 'This equipment is under repair and cannot be borrowed.';
+                    hint.className = 'form-text text-danger';
+                } else if (stock <= 0) {
+                    hint.textContent = 'No units are currently available.';
+                    hint.className = 'form-text text-danger';
+                } else {
+                    hint.textContent = stock + ' of ' + total + ' unit(s) available.';
+                    hint.className = 'form-text text-success';
+                }
+            }
+
+            if (select) {
+                select.addEventListener('change', updateHint);
+            }
+            updateHint();
+        })();
+    </script>
+}

@@ -1,0 +1,44 @@
+@model Equipment
+@{
+    ViewData["Title"] = "Edit Equipment";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+                <h1 class="h3 mb-1">Edit Equipment</h1>
+                <p class="text-muted mb-0">Update the details for <strong>@Model.ItemName</strong>.</p>
+            </div>
+            <a asp-action="Index" class="btn btn-outline-secondary">Back to List</a>
+        </div>
+
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <form asp-action="Edit" method="post">
+                    <input type="hidden" asp-for="Id" />
+                    <partial name="_Form" model="Model" />
+
+                    <div class="col-md-6 mt-3">
+                        <label asp-for="AvailableStock" class="form-label"></label>
+                        <input value="@Model.AvailableStock" class="form-control" readonly />
+                        <div class="form-text">Updated automatically when items are borrowed or returned.</div>
+                    </div>
+
+                    <div class="alert alert-warning mt-4 mb-0 small">
+                        Changing the total quantity adjusts the available stock by the same difference.
+                    </div>
+
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-primary">Save Changes</button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
